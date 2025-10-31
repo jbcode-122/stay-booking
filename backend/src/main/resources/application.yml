@@ -1,0 +1,39 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/room_reservation
+    username: room
+    password: roompw
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc.time_zone: UTC
+  kafka:
+    bootstrap-servers: localhost:9094   # 호스트에서 실행할 때
+    consumer:
+      group-id: room-reservation-consumer
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+
+app:
+  topics:
+    holdRequested: reservation.hold.requested
+    holdApproved:  reservation.hold.approved
+    holdDenied:    reservation.hold.denied
+    confirmed:     reservation.confirmed
+    cancelled:     reservation.cancelled
+  hold:
+    ttlMinutes: 10
